@@ -1,6 +1,6 @@
 # Feed The Herd | Group 13
 
-**Live app**: https://archive-to-app-bridge-05.lovable.app
+**Live app**: [https://feedtheherd.lovable.app](https://feedtheherd.lovable.app)
 
 ## Development
 

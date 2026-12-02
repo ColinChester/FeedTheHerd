@@ -159,3 +159,22 @@ export function feedItems(items: Item[], f: WeekFilters, role: Role, favs: Set<s
 
 export const STUDENT_EMAIL = /^[^@\s]+@bison\.howard\.edu$/i;
 export const HOWARD_ID = /^@?\d{8}$/;
+
+// Demo sign-in: fixed dummy accounts a presenter can open with one tap. Their roles still come
+// from the grant_howard_roles trigger (bison address → student, + org name → org, Howard ID +
+// grad year → alumni), so these only pick an email and signup metadata that the trigger accepts.
+export type DemoRole = Exclude<Role, "visitor">;
+export const DEMO_ACCOUNTS: Record<DemoRole, { email: string; data: { org?: string; howard_id?: string; grad_year?: string }; button: string }> = {
+  student: { email: "demo.student@bison.howard.edu", data: { org: "" }, button: "Student" },
+  org: { email: "demo.org@bison.howard.edu", data: { org: "Howard ACM" }, button: "Student org · Howard ACM" },
+  alumni: { email: "demo.alumni@example.com", data: { howard_id: "@00002025", grad_year: "2025" }, button: "Alumni · class of 2025" },
+};
+// The role the app shows for a set of user_roles rows (org outranks student; alumni only if neither).
+export const topRole = (roles: string[]): Role => (roles.includes("org") ? "org" : roles.includes("student") ? "student" : roles.includes("alumni") ? "alumni" : "visitor");
+export const DEMO_ROLES = Object.keys(DEMO_ACCOUNTS) as DemoRole[];
+export const isDemoEmail = (email: string | null | undefined) => !!email && DEMO_ROLES.some((r) => DEMO_ACCOUNTS[r].email === email.toLowerCase());
+// Mirror of grant_howard_roles (the database stays the authority); used to check a demo account got the role it should.
+export function expectedRole(email: string, data: { org?: string; howard_id?: string; grad_year?: string }): Role {
+  if (STUDENT_EMAIL.test(email)) return data.org?.trim() ? "org" : "student";
+  return HOWARD_ID.test(data.howard_id ?? "") && /^\d{4}$/.test(data.grad_year ?? "") ? "alumni" : "visitor";
+}

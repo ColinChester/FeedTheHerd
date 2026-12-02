@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ago, DAYN, HOWARD_ID, hoursText, isArchived, isOpenNow, mi, STUDENT_EMAIL, TYPE, visibility, walkMi, walkMin, busNear, stationsNear, ROLE_LABEL } from "@/lib/haf";
 import { isVerified, useAuth, useItems, useNotifications, useReviews, useUi, useVenues } from "@/lib/app";
-import { FavButton, SignInBanner, VenueBadges } from "./cards";
+import { DemoSignIn, FavButton, SignInBanner, VenueBadges } from "./cards";
 
 const Close = () => { const { close } = useUi(); return <button className="iconbtn" onClick={close} aria-label="Close">✕</button>; };
 
@@ -140,6 +140,7 @@ function SignInSheet({ initial }: { initial: "student" | "alumni" }) {
           <button className="btn block" type="submit" disabled={busy}>Send verification code</button>
         </form>
       )}
+      {step === 1 && <DemoSignIn />}
     </>
   );
 }

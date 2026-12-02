@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import type { Item, Role, Venue } from "./haf";
+import { topRole, type Item, type Role, type Venue } from "./haf";
 
 /* ---------- Auth ---------- */
 type Profile = { email: string | null; org: string; grad_year: number | null; notify_deals: boolean; notify_events: boolean };
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
   const roles = me.data?.roles ?? [];
-  const role: Role = !userId ? "visitor" : roles.includes("org") ? "org" : roles.includes("student") ? "student" : roles.includes("alumni") ? "alumni" : "visitor";
+  const role: Role = !userId ? "visitor" : topRole(roles);
   const value: AuthCtx = {
     ready, session, userId, role, signedInUnverified: !!userId && me.isSuccess && role === "visitor",
     profile: me.data?.profile ?? null, refresh: () => qc.invalidateQueries({ queryKey: ["me"] }),

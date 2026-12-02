@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { isArchived, ROLE_LABEL } from "@/lib/haf";
+import { isArchived, isDemoEmail, ROLE_LABEL } from "@/lib/haf";
 import { isVerified, useAuth, useFavorites, useItems, useUi, useVenues } from "@/lib/app";
-import { FavButton } from "@/components/cards";
+import { DemoSignIn, FavButton } from "@/components/cards";
 
 export const Route = createFileRoute("/me")({
   head: () => ({ meta: [
@@ -41,7 +41,8 @@ function Me() {
           <div className="kv"><span>Account</span><span>{session?.user.email}</span></div>
           {profile?.org && role === "org" && <div className="kv"><span>Organization</span><span>{profile.org}</span></div>}
           {profile?.grad_year && role === "alumni" && <div className="kv"><span>Class of</span><span>{profile.grad_year}</span></div>}
-          <div className="kv"><span>Verified</span><span className="open">Howard credentials ✓</span></div>
+          {isDemoEmail(session?.user.email) ? <div className="kv"><span>Verified</span><span>Demo account (shared dummy)</span></div>
+            : <div className="kv"><span>Verified</span><span className="open">Howard credentials ✓</span></div>}
           {myRevs.data ? <div className="kv"><span>Reviews written</span><span className="num">{myRevs.data}</span></div> : null}
         </div>
       ) : signedInUnverified ? (
@@ -53,6 +54,7 @@ function Me() {
           <p className="sub">You can browse the directory and public listings. Sign in to post, review, verify deals and see student-only items.</p>
           <div className="grid2"><button className="btn" onClick={() => open({ kind: "signin", path: "student" })}>Student sign-in</button><button className="btn ghost" onClick={() => open({ kind: "signin", path: "alumni" })}>Alumni sign-in</button></div></div>
       )}
+      {!session && <DemoSignIn />}
       <div className="box"><h3>Notifications</h3>
         <label className="switch">Alert me when a new deal is posted<input type="checkbox" checked={!!userId && !!profile?.notify_deals} onChange={(e) => setNotif("notify_deals", e.target.checked)} /></label>
         <label className="switch">Alert me when a new event is posted<input type="checkbox" checked={!!userId && !!profile?.notify_events} onChange={(e) => setNotif("notify_events", e.target.checked)} /></label>

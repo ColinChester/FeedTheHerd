@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ago, isArchived, isOpenNow, isLate, mi, TYPE, visibility, walkMi, walkMin, whenInfo, type Item, type Venue } from "@/lib/haf";
+import { demoSignIn } from "@/lib/demo.functions";
+import { ago, DEMO_ACCOUNTS, DEMO_ROLES, ROLE_LABEL, type DemoRole, isArchived, isOpenNow, isLate, mi, TYPE, visibility, walkMi, walkMin, whenInfo, type Item, type Venue } from "@/lib/haf";
 import { isVerified, useAuth, useFavorites, useMyVotes, useUi } from "@/lib/app";
 
 export const Heart = ({ filled }: { filled: boolean }) => (
@@ -12,6 +14,32 @@ export function SignInBanner({ msg }: { msg: string }) {
   return (
     <div className="banner"><div className="grow"><b>{msg}</b><span className="sub">Sign in with your Howard credentials.</span></div>
       <button className="btn sm" onClick={() => open({ kind: "signin", path: "student" })}>Sign in</button></div>
+  );
+}
+
+// One-tap sign-in to shared dummy accounts, for demos when a real Howard email can't be used.
+export function DemoSignIn() {
+  const { close, toast } = useUi();
+  const [busy, setBusy] = useState<DemoRole | null>(null);
+  const [err, setErr] = useState("");
+  async function go(role: DemoRole) {
+    setErr(""); setBusy(role);
+    try {
+      const { tokenHash } = await demoSignIn({ data: role });
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+      if (error) throw error;
+      close(); toast(`Signed in as demo ${ROLE_LABEL[role]}`, " This is a shared dummy account.");
+    } catch {
+      setErr("Demo sign-in didn't work. Try again.");
+    } finally { setBusy(null); }
+  }
+  return (
+    <div className="box" aria-label="Demo sign-in"><h3>Demo sign-in</h3>
+      <p className="sub">For presentations. Opens a shared dummy account with no email needed.</p>
+      <div className="list">{DEMO_ROLES.map((r) => (
+        <button key={r} type="button" className="btn ghost block" disabled={!!busy} onClick={() => go(r)}>{busy === r ? "Signing in…" : `Demo: ${DEMO_ACCOUNTS[r].button}`}</button>))}</div>
+      {err && <p className="err" role="alert">{err}</p>}
+    </div>
   );
 }
 
